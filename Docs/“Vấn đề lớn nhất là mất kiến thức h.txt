@@ -1,0 +1,44 @@
+“Vấn đề lớn nhất là mất kiến thức hệ thống. Người thiết kế cũ nghỉ hết rồi, tài liệu không còn, nên ngân hàng không hiểu rõ hệ thống Core Banking đang chạy như thế nào. Kết hợp với công nghệ cũ không hỗ trợ API hiện đại, việc tích hợp phải làm rất chậm, nhiều lớp trung gian, test rất nhiều để tránh rủi ro, nên chi phí bị đội lên rất cao.”
+
+1. Mất kiến thức ứng dụng (application knowledge is lost)
+
+Nói dễ hiểu:
+
+Không biết:
+
+Dòng tiền chạy thế nào
+
+Chỗ nào quan trọng
+
+Chỗ nào đụng được, chỗ nào không
+
+👉 Kết quả:
+
+Phải đọc code cũ
+
+Phải test đi test lại
+
+Làm cái gì cũng chậm và sợ
+
+📌 Làm chậm → tốn người
+📌 Tốn người → tốn tiền
+
+2. Công nghệ lỗi thời (outdated technology)
+
+Hệ thống cũ:
+
+Không có API
+
+Không nói chuyện kiểu hiện đại
+
+Không real-time
+
+👉 Muốn nối với app mới thì phải:
+
+Đẻ thêm lớp trung gian
+
+Viết thêm cầu nối
+
+Chuyển đổi dữ liệu
+
+📌 Mỗi “lớp nối” = thêm tiền + thêm rủi ro  
