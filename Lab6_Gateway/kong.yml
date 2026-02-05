@@ -1,0 +1,26 @@
+_format_version: "2.1"
+_transform: true
+
+# 1. Định nghĩa Service (Backend nằm ở đâu?)
+services:
+  - name: my-secret-service
+    url: http://backend_container:5000 # Tên container trong Docker Compose
+
+    # 2. Định nghĩa Route (Đường dẫn nào sẽ dẫn vào Service này?)
+    routes:
+      - name: my-secret-route
+        paths:
+          - /secure-api
+        # Khi user gọi: http://kong:8000/secure-api
+        # Kong sẽ chuyển tiếp vào:
+        # http://backend_container:5000/api/private
+
+    # 3. Kích hoạt Plugin bảo mật cho Service này
+    plugins:
+      - name: key-auth # Bắt buộc phải có API Key
+
+# 4. Định nghĩa Khách hàng (Consumers) và API Key
+consumers:
+  - username: student_admin
+    keyauth_credentials:
+      - key: noah-secret-key-2024

@@ -1,60 +1,57 @@
-import time
-import shutil
-import csv
 import os
+import time
+import csv
+import shutil
 
-# Cấu hình đường dẫn (Path)
-INPUT_DIR = './input'
-PROCESSED_DIR = './processed'
-ERROR_DIR = './error'
-
+INPUT_DIR = "/app/input"
+PROCESSED_DIR = "/app/processed"
+ERROR_DIR = "/app/error"
 
 def process_file(filepath):
-    print(f"⚡ Found new file: {filepath}")
     filename = os.path.basename(filepath)
+    print(f"Processing file: {filename}")
+
+    had_error = False  # chỉ để thống kê, không dùng để chuyển sang error
 
     try:
-        with open(filepath, 'r', newline='', encoding='utf-8') as f:
-            reader = csv.DictReader(f)
-            print(" --- READING DATA ---")
+        with open(filepath, "r") as file:
+            reader = csv.DictReader(file)
 
             for row in reader:
-                sku = row['sku']
-                qty = int(row['qty'])  # Có thể gây lỗi nếu qty không phải số
+                try:
+                    sku = row["sku"]
+                    qty = int(row["qty"])
 
-                # Validation Logic (Kiểm tra dữ liệu bẩn)
-                if qty < 0:
-                    raise ValueError(f"Stock cannot be negative: {qty}")
+                    if qty < 0:
+                        raise ValueError("Quantity cannot be negative")
 
-                print(f" > Updated SKU: {sku} | New Qty: {qty}")
+                    print(f"✅ Updated: SKU={sku}, qty={qty}")
 
-        # Nếu đọc xong không lỗi → Move sang folder Processed
+                except Exception as e:
+                    had_error = True
+                    print(f"⚠️ Skipped bad row: {row} | Reason: {e}")
+
+        # ✅ Dù có dòng lỗi, vẫn chuyển file sang processed
         shutil.move(filepath, os.path.join(PROCESSED_DIR, filename))
-        print(f"✅ Success! Moved to {PROCESSED_DIR}")
+        print(f"📦 Moved file to processed: {filename}")
 
     except Exception as e:
-        print(f"❌ Error processing file: {e}")
-
-        # Nếu lỗi → Move sang folder Error
+        # ❌ Chỉ khi file lỗi nặng (không mở được, sai format...) mới chuyển vào error
+        print(f"❌ File processing failed: {e}")
         shutil.move(filepath, os.path.join(ERROR_DIR, filename))
-        print(f"⚠️ Moved to {ERROR_DIR}")
-
+        print(f"🗑️ Moved file to error: {filename}")
 
 def start_watching():
-    print("👀 Watchdog Service Started... Waiting for files in /input")
+    print("Watcher started...")
 
     while True:
-        # 1. Quét tất cả file trong thư mục Input
         files = os.listdir(INPUT_DIR)
 
-        if files:
-            for file in files:
-                if file.endswith('.csv'):
-                    # 2. Tạo đường dẫn đầy đủ và xử lý
-                    full_path = os.path.join(INPUT_DIR, file)
-                    process_file(full_path)
+        for f in files:
+            if f.endswith(".csv"):
+                filepath = os.path.join(INPUT_DIR, f)
+                process_file(filepath)
 
-        # 3. Ngủ 5 giây rồi quét tiếp (Cơ chế Polling)
         time.sleep(5)
 
 if __name__ == "__main__":
